@@ -25,7 +25,7 @@ public class FieldTest {
         int nullCount = 0;
         for(int i=0; i<rowCount; i++){
             for(int j=0; j<columnCount; j++){
-                if(field.getTiles()[i][j]==null){
+                if(field.getTile(i, j)==null){
                     nullCount++;
                 }
             }
@@ -42,9 +42,9 @@ public class FieldTest {
     @Test
     public void checkFlipTile(){
         boolean isFlipped;
-        field.getTiles()[1][2].setState(TileState.NOTFLIPPED);
+        field.getTile(1, 2).setState(TileState.NOTFLIPPED);
         field.flipTile(1,2);
-        if(field.getTiles()[1][2].getState()==TileState.FLIPPED){
+        if(field.getTile(1, 2).getState()==TileState.FLIPPED){
             isFlipped = true;
         }else{
             isFlipped = false;
@@ -56,7 +56,7 @@ public class FieldTest {
     public void checkIsSolved(){
         for(int i=0; i<rowCount; i++){
             for(int j=0; j<columnCount; j++){
-                field.getTiles()[i][j].setState(TileState.GUESSED);
+                field.getTile(i, j).setState(TileState.GUESSED);
             }
         }
         assertTrue("The function isSolved is not working properly.", field.isSolved());
@@ -72,7 +72,7 @@ public class FieldTest {
         }
         for(int m=0; m<rowCount; m++){
             for(int n=0; n<columnCount; n++){
-                values.remove((Integer) field.getTiles()[m][n].getPairId());
+                values.remove((Integer) field.getTile(m, n).getPairId());
             }
         }
         assertTrue("Not every tile has pair.", values.isEmpty());
@@ -82,7 +82,7 @@ public class FieldTest {
         int flippedCounter = 0;
         for(int i=0; i<rowCount; i++){
             for(int j=0; j<columnCount; j++){
-                if(field.getTiles()[i][j].getState() != TileState.NOTFLIPPED){
+                if(field.getTile(i, j).getState() != TileState.NOTFLIPPED){
                     flippedCounter++;
                 }
             }

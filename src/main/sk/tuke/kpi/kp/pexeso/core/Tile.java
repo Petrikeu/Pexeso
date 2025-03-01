@@ -3,18 +3,22 @@ package sk.tuke.kpi.kp.pexeso.core;
 public class Tile {
     private int pairId;
     private TileState state;
+    private int row;
+    private int column;
 
-    public Tile(int pairId, TileState state) {
+    public Tile(int pairId, TileState state, int row, int column) {
         this.pairId = pairId;
         this.state = state;
+        this.row = row;
+        this.column = column;
     }
-    public int getPairId() {
+    public int getPairId(){
         return pairId;
     }
-    public TileState getState() {
+    public TileState getState(){
         return state;
     }
-    public void setState(TileState state) {
+    public void setState(TileState state){
         this.state = state;
     }
 }

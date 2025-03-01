@@ -5,25 +5,19 @@ import java.util.Collections;
 import java.util.List;
 
 public class Field {
-    private int rowCount;
-    private int columnCount;
-    private Tile[][] tiles;
+    private final int rowCount;
+    private final int columnCount;
+    private final Tile[][] tiles;
 
-    public Field(int columnCount, int rowCount) {
+    public Field(int rowCount, int columnCount) {
         this.columnCount = columnCount;
         this.rowCount = rowCount;
         this.tiles = new Tile[rowCount][columnCount];
         generate();
     }
-    public int getRowCount() {
-        return rowCount;
-    }
-    public int getColumnCount() {
-        return columnCount;
-    }
-    public Tile[][] getTiles() {
-        return tiles;
-    }
+    public int getRowCount() { return rowCount;}
+    public int getColumnCount() { return columnCount;}
+    public Tile getTile(int row, int column){ return tiles[row][column];}
     private void generate(){
         int pairs = rowCount * columnCount / 2;
 
@@ -37,7 +31,7 @@ public class Field {
         int index = 0;
         for (int i = 0; i<rowCount; i++){
             for (int j = 0; j<columnCount; j++){
-                this.tiles[i][j] = new Tile(values.get(index), TileState.NOTFLIPPED);
+                this.tiles[i][j] = new Tile(values.get(index), TileState.NOTFLIPPED, i, j);
                 index++;
             }
         }
@@ -56,5 +50,41 @@ public class Field {
         }else if(tiles[row][column].getState()==TileState.NOTFLIPPED){
             tiles[row][column].setState(TileState.FLIPPED);
         }
+    }
+    public boolean handleCoupleTiles(){       //parameter bol field
+        Tile firstFlippedTile = null;
+        Tile secondFlippedTile = null;
+        int flippedTiles = 0;
+        boolean flipped = false;
+        for(int i=0; i<rowCount; i++){
+            for(int j=0; j<columnCount; j++){
+                if(tiles[i][j].getState()==TileState.FLIPPED){
+                    flippedTiles++;
+                    if(flippedTiles==1){
+                        firstFlippedTile = tiles[i][j];
+                    }else secondFlippedTile = tiles[i][j];
+                }
+            }
+        }
+        if(flippedTiles==2){
+            if(firstFlippedTile.getPairId() == secondFlippedTile.getPairId()){
+                firstFlippedTile.setState(TileState.GUESSED);
+                secondFlippedTile.setState(TileState.GUESSED);
+                flipped = true;
+            }else{
+                firstFlippedTile.setState(TileState.NOTFLIPPED);
+                secondFlippedTile.setState(TileState.NOTFLIPPED);
+            }
+        }
+        return flipped;
+    }
+    public int getNotFlipped(){
+        int count = 0;
+        for(int i=0; i<rowCount; i++) {
+            for (int j = 0; j < columnCount; j++) {
+                if(tiles[i][j].getState() == TileState.NOTFLIPPED) count++;
+            }
+        }
+        return count;
     }
 }
