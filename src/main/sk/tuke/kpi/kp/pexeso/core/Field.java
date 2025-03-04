@@ -55,7 +55,7 @@ public class Field {
         Tile firstFlippedTile = null;
         Tile secondFlippedTile = null;
         int flippedTiles = 0;
-        boolean flipped = false;
+        boolean guessed = false;
         for(int i=0; i<rowCount; i++){
             for(int j=0; j<columnCount; j++){
                 if(tiles[i][j].getState()==TileState.FLIPPED){
@@ -70,15 +70,15 @@ public class Field {
             if(firstFlippedTile.getPairId() == secondFlippedTile.getPairId()){
                 firstFlippedTile.setState(TileState.GUESSED);
                 secondFlippedTile.setState(TileState.GUESSED);
-                flipped = true;
+                guessed = true;
             }else{
                 firstFlippedTile.setState(TileState.NOTFLIPPED);
                 secondFlippedTile.setState(TileState.NOTFLIPPED);
             }
         }
-        return flipped;
+        return guessed;
     }
-    public int getNotFlipped(){
+    public int notFlippedCount(){
         int count = 0;
         for(int i=0; i<rowCount; i++) {
             for (int j = 0; j < columnCount; j++) {
@@ -86,5 +86,16 @@ public class Field {
             }
         }
         return count;
+    }
+    public List<Tile> getFlippedTiles(){
+        List<Tile> flippedTiles = new ArrayList<>();
+        for(int i=0; i<rowCount; i++) {
+            for (int j = 0; j < columnCount; j++) {
+                if(tiles[i][j].getState() == TileState.FLIPPED){
+                   flippedTiles.add(tiles[i][j]);
+                }
+            }
+        }
+        return flippedTiles;
     }
 }

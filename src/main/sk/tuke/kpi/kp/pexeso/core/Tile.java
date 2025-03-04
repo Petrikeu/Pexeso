@@ -1,7 +1,9 @@
 package sk.tuke.kpi.kp.pexeso.core;
 
+import org.junit.Test;
+
 public class Tile {
-    private int pairId;
+    private final int pairId;
     private TileState state;
     private int row;
     private int column;
@@ -20,5 +22,11 @@ public class Tile {
     }
     public void setState(TileState state){
         this.state = state;
+    }
+    public int getRow(){
+        return row;
+    }
+    public int getColumn(){
+        return column;
     }
 }
