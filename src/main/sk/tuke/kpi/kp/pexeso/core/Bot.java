@@ -6,30 +6,29 @@ public class Bot {
     private final Deque<Tile> botsQueue = new ArrayDeque<>();
     private final int difficulty;
 
-    public Bot(int difficulty) {
-        this.difficulty = difficulty;
-    }
-    public int getDifficulty(){
-        return difficulty;
-    }
+    public Bot(int difficulty) {this.difficulty = difficulty;}
+
+    public int getDifficulty(){return difficulty;}
+
     public void addToQueue(Deque<Tile> deque, Tile tile, int maxSize) {
         if(tile==null) {
             System.out.println("NULL TILE adding to botsQueue.");
             return;
         }
-        if(isInQueue(tile)) return;
+        if(botsQueue.contains(tile)) return;
         if (deque.size() >= maxSize) {
             deque.pollLast();
         }
         deque.addFirst(tile);
     }
-    public Tile botsFlipTile(Field field, List<Tile> playerTiles, int turn) {
+
+    private Tile botsTileToFlip(Field field) {
         Random random = new Random();
         int notFlipped = field.notFlippedCount();
         int tileCount = field.getRowCount() * field.getColumnCount();
 
         if (notFlipped == 0) {
-            System.out.println("No more tiles to flip for BOT!");
+            //System.out.println("No more tiles to flip for BOT!");
             return null;
         }
         Tile flippedByBot = null;
@@ -40,11 +39,8 @@ public class Bot {
                 for (int j = 0; j < field.getColumnCount(); j++) {
                     randomTile--;
                     if (randomTile == 0) {
-                        if (field.getTile(i, j).getState() == TileState.NOTFLIPPED) {
-                            if(isInQueue(field.getTile(i, j)) && turn==1) continue;
-                            field.flipTile(i, j);
+                        if (field.getTile(i, j).getState() == TileState.NOTFLIPPED && !botsQueue.contains(field.getTile(i, j))) {
                             flippedByBot = field.getTile(i, j);
-                            System.out.println("Flipping: " + (i + 1) + " " + (j + 1));
                             isFlipped = true;
                             break;
                         }
@@ -55,22 +51,19 @@ public class Bot {
         }
         return flippedByBot;
     }
+
     public Deque<Tile> getBotsQueue(){
         return botsQueue;
     }
-    public boolean isInQueue(Tile targetTile){
-        for(Tile tile : botsQueue){
-            if(tile == targetTile) return true;
-        }
-        return false;
-    }
-    public Tile isIdInQueue(Tile targetTile){
+
+    private Tile isIdInQueue(Tile targetTile){
         for(Tile tile : botsQueue){
             if(tile.getPairId() == targetTile.getPairId()) return tile;
         }
         return null;
     }
-    public List<Tile> lookForSameInQueue(){
+
+    private List<Tile> lookForSameInQueue(){
         List<Tile> twoSameTiles = new ArrayList<>();
         List<Tile> queueAsList = new ArrayList<>(botsQueue);
 
@@ -87,7 +80,31 @@ public class Bot {
         }
         return null;
     }
-    public void clearGuessedInQueue(){
+
+    private void clearGuessedInQueue(){
         botsQueue.removeIf(tile -> tile.getState() == TileState.GUESSED);
+    }
+    public List<Tile> botsTilesToFlip(Field field){
+        clearGuessedInQueue();
+        List<Tile> botTilesToFlip = new ArrayList<>();
+        Tile flippedByBot1, flippedByBot2;
+        List<Tile> twoSameInQueue = lookForSameInQueue();
+        if(twoSameInQueue != null){
+            flippedByBot1 = field.getTile(twoSameInQueue.getFirst().getRow(), twoSameInQueue.getFirst().getColumn());
+            flippedByBot2 = field.getTile(twoSameInQueue.get(1).getRow(), twoSameInQueue.get(1).getColumn());
+        }else{
+            flippedByBot1 = botsTileToFlip(field);
+            flippedByBot2 = flippedByBot1;
+            while(flippedByBot1==flippedByBot2) {
+                if (isIdInQueue(flippedByBot1) != null) {
+                    flippedByBot2 = isIdInQueue(flippedByBot1);
+                } else {
+                    flippedByBot2 = botsTileToFlip(field);
+                }
+            }
+        }
+        botTilesToFlip.add(flippedByBot1);
+        botTilesToFlip.add(flippedByBot2);
+        return botTilesToFlip;
     }
 }

@@ -8,6 +8,9 @@ public class Field {
     private final int rowCount;
     private final int columnCount;
     private final Tile[][] tiles;
+    private int botScore = 0;
+    private int playerScore = 0;
+
 
     public Field(int rowCount, int columnCount) {
         this.columnCount = columnCount;
@@ -15,6 +18,8 @@ public class Field {
         this.tiles = new Tile[rowCount][columnCount];
         generate();
     }
+    public int getPlayerScore(){return playerScore;}
+    public int getBotScore(){return botScore;}
     public int getRowCount() { return rowCount;}
     public int getColumnCount() { return columnCount;}
     public Tile getTile(int row, int column){ return tiles[row][column];}
@@ -51,7 +56,7 @@ public class Field {
             tiles[row][column].setState(TileState.FLIPPED);
         }
     }
-    public boolean handleCoupleTiles(){       //parameter bol field
+    public boolean handleCoupleTiles(){
         Tile firstFlippedTile = null;
         Tile secondFlippedTile = null;
         int flippedTiles = 0;
@@ -87,15 +92,14 @@ public class Field {
         }
         return count;
     }
-    public List<Tile> getFlippedTiles(){
-        List<Tile> flippedTiles = new ArrayList<>();
-        for(int i=0; i<rowCount; i++) {
-            for (int j = 0; j < columnCount; j++) {
-                if(tiles[i][j].getState() == TileState.FLIPPED){
-                   flippedTiles.add(tiles[i][j]);
-                }
-            }
+    public void handleScoreAndQueue(boolean guessed, Bot bot, Tile firstFlipped, Tile secondFlipped, int id){
+        if(guessed){
+            if(id==1)playerScore++;
+            else if(id==0) botScore++;
         }
-        return flippedTiles;
+        else{
+            bot.addToQueue(bot.getBotsQueue(), firstFlipped, bot.getDifficulty());
+            bot.addToQueue(bot.getBotsQueue(), secondFlipped, bot.getDifficulty());
+        }
     }
 }
