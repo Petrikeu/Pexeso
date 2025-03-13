@@ -8,21 +8,18 @@ public class Field {
     private final int rowCount;
     private final int columnCount;
     private final Tile[][] tiles;
+    private final Tile[] flippedTiles;
     private int botScore = 0;
     private int playerScore = 0;
-
 
     public Field(int rowCount, int columnCount) {
         this.columnCount = columnCount;
         this.rowCount = rowCount;
-        this.tiles = new Tile[rowCount][columnCount];
+        tiles = new Tile[rowCount][columnCount];
+        flippedTiles = new Tile[2];
         generate();
     }
-    public int getPlayerScore(){return playerScore;}
-    public int getBotScore(){return botScore;}
-    public int getRowCount() { return rowCount;}
-    public int getColumnCount() { return columnCount;}
-    public Tile getTile(int row, int column){ return tiles[row][column];}
+
     private void generate(){
         int pairs = rowCount * columnCount / 2;
 
@@ -56,18 +53,16 @@ public class Field {
             tiles[row][column].setState(TileState.FLIPPED);
         }
     }
-    public boolean handleCoupleTiles(){
+    public void handleCoupleTiles(){
         Tile firstFlippedTile = null;
         Tile secondFlippedTile = null;
         int flippedTiles = 0;
-        boolean guessed = false;
         for(int i=0; i<rowCount; i++){
             for(int j=0; j<columnCount; j++){
-                if(tiles[i][j].getState()==TileState.FLIPPED){
+                if(tiles[i][j].getState() == TileState.FLIPPED){
                     flippedTiles++;
-                    if(flippedTiles==1){
-                        firstFlippedTile = tiles[i][j];
-                    }else secondFlippedTile = tiles[i][j];
+                    if(flippedTiles==1) firstFlippedTile = tiles[i][j];
+                    else secondFlippedTile = tiles[i][j];
                 }
             }
         }
@@ -75,13 +70,8 @@ public class Field {
             if(firstFlippedTile.getPairId() == secondFlippedTile.getPairId()){
                 firstFlippedTile.setState(TileState.GUESSED);
                 secondFlippedTile.setState(TileState.GUESSED);
-                guessed = true;
-            }else{
-                firstFlippedTile.setState(TileState.NOTFLIPPED);
-                secondFlippedTile.setState(TileState.NOTFLIPPED);
             }
         }
-        return guessed;
     }
     public int notFlippedCount(){
         int count = 0;
@@ -92,14 +82,48 @@ public class Field {
         }
         return count;
     }
-    public void handleScoreAndQueue(boolean guessed, Bot bot, Tile firstFlipped, Tile secondFlipped, int id){
+    public void handleScoreAndQueue(boolean guessed, Bot bot, int id){
         if(guessed){
             if(id==1)playerScore++;
             else if(id==0) botScore++;
         }
         else{
-            bot.addToQueue(bot.getBotsQueue(), firstFlipped, bot.getDifficulty());
-            bot.addToQueue(bot.getBotsQueue(), secondFlipped, bot.getDifficulty());
+            bot.addToQueue(bot.getBotsQueue(), flippedTiles[0], bot.getDifficulty());
+            bot.addToQueue(bot.getBotsQueue(), flippedTiles[1], bot.getDifficulty());
         }
     }
+    public boolean twoAreGuessed(){
+        return flippedTiles[0].getState() == TileState.GUESSED && flippedTiles[1].getState() == TileState.GUESSED;
+    }
+    public void allToNotFlipped(){
+        //except guessed
+        for(int i=0; i<rowCount; i++){
+            for(int j=0; j<columnCount; j++){
+                if(tiles[i][j].getState() == TileState.FLIPPED) tiles[i][j].setState(TileState.NOTFLIPPED);
+            }
+        }
+    }
+
+    public Tile getFlippedTile(int position){
+        return flippedTiles[position];
+    }
+
+    public void addToFlippedTiles(Tile tile, int position){
+        flippedTiles[position] = tile;
+    }
+
+    public int getPlayerScore(){
+        return playerScore;}
+
+    public int getBotScore(){
+        return botScore;}
+
+    public int getRowCount() {
+        return rowCount;}
+
+    public int getColumnCount() {
+        return columnCount;}
+
+    public Tile getTile(int row, int column){
+        return tiles[row][column];}
 }

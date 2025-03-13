@@ -4,11 +4,16 @@ import java.util.*;
 
 public class Bot {
     private final Deque<Tile> botsQueue = new ArrayDeque<>();
-    private final int difficulty;
+    private int difficulty;
 
-    public Bot(int difficulty) {this.difficulty = difficulty;}
+    public Bot(int difficulty) {
+        this.difficulty = difficulty;}
 
-    public int getDifficulty(){return difficulty;}
+    public void setDifficulty(int difficulty) {
+        this.difficulty = difficulty;}
+
+    public int getDifficulty() {
+        return difficulty;}
 
     public void addToQueue(Deque<Tile> deque, Tile tile, int maxSize) {
         if(tile==null) {
@@ -27,10 +32,8 @@ public class Bot {
         int notFlipped = field.notFlippedCount();
         int tileCount = field.getRowCount() * field.getColumnCount();
 
-        if (notFlipped == 0) {
-            //System.out.println("No more tiles to flip for BOT!");
-            return null;
-        }
+        if (notFlipped == 0) return null;
+
         Tile flippedByBot = null;
         boolean isFlipped = false;
         while (!isFlipped){
@@ -52,11 +55,7 @@ public class Bot {
         return flippedByBot;
     }
 
-    public Deque<Tile> getBotsQueue(){
-        return botsQueue;
-    }
-
-    private Tile isIdInQueue(Tile targetTile){
+    private Tile tileIdInQueue(Tile targetTile){
         for(Tile tile : botsQueue){
             if(tile.getPairId() == targetTile.getPairId()) return tile;
         }
@@ -84,9 +83,9 @@ public class Bot {
     private void clearGuessedInQueue(){
         botsQueue.removeIf(tile -> tile.getState() == TileState.GUESSED);
     }
-    public List<Tile> botsTilesToFlip(Field field){
+
+    public void botsTilesToFlip(Field field){
         clearGuessedInQueue();
-        List<Tile> botTilesToFlip = new ArrayList<>();
         Tile flippedByBot1, flippedByBot2;
         List<Tile> twoSameInQueue = lookForSameInQueue();
         if(twoSameInQueue != null){
@@ -96,15 +95,27 @@ public class Bot {
             flippedByBot1 = botsTileToFlip(field);
             flippedByBot2 = flippedByBot1;
             while(flippedByBot1==flippedByBot2) {
-                if (isIdInQueue(flippedByBot1) != null) {
-                    flippedByBot2 = isIdInQueue(flippedByBot1);
+                if (tileIdInQueue(flippedByBot1) != null) {
+                    flippedByBot2 = tileIdInQueue(flippedByBot1);
                 } else {
                     flippedByBot2 = botsTileToFlip(field);
                 }
             }
         }
-        botTilesToFlip.add(flippedByBot1);
-        botTilesToFlip.add(flippedByBot2);
-        return botTilesToFlip;
+        field.addToFlippedTiles(flippedByBot1, 0);
+        field.addToFlippedTiles(flippedByBot2, 1);
+    }
+
+    public int handleBotDifficulty(int difficulty){
+        int botsDifficulty = difficulty;
+        if(difficulty == 1) botsDifficulty = 2;
+        else if(difficulty == 2) botsDifficulty = 5;
+        else if(difficulty == 3) botsDifficulty = 7;
+        else if(difficulty == 4) botsDifficulty = 100;
+        return botsDifficulty;
+    }
+
+    public Deque<Tile> getBotsQueue(){
+        return botsQueue;
     }
 }
