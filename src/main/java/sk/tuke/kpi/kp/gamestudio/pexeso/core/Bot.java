@@ -9,6 +9,7 @@ public class Bot {
     public Bot() {
     }
 
+
     public void setDifficulty(int difficulty) {
         this.difficulty = difficulty;}
 
