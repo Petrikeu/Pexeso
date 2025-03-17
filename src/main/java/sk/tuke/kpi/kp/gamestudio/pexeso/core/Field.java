@@ -9,8 +9,6 @@ public class Field {
     private final int columnCount;
     private final Tile[][] tiles;
     private final Tile[] flippedTiles;
-    private int botScore = 0;
-    private int playerScore = 0;
 
     public Field(int rowCount, int columnCount) {
         this.columnCount = columnCount;
@@ -82,16 +80,7 @@ public class Field {
         }
         return count;
     }
-    public void handleScoreAndQueue(boolean guessed, Bot bot, int id){
-        if(guessed){
-            if(id==1)playerScore++;
-            else if(id==0) botScore++;
-        }
-        else{
-            bot.addToQueue(bot.getBotsQueue(), flippedTiles[0], bot.getDifficulty());
-            bot.addToQueue(bot.getBotsQueue(), flippedTiles[1], bot.getDifficulty());
-        }
-    }
+
     public boolean twoAreGuessed(){
         return flippedTiles[0].getState() == TileState.GUESSED && flippedTiles[1].getState() == TileState.GUESSED;
     }
@@ -109,12 +98,6 @@ public class Field {
 
     public void addToFlippedTiles(Tile tile, int position){
         flippedTiles[position] = tile;}
-
-    public int getPlayerScore(){
-        return playerScore;}
-
-    public int getBotScore(){
-        return botScore;}
 
     public int getRowCount() {
         return rowCount;}

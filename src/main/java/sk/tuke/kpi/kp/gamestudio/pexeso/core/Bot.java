@@ -3,29 +3,51 @@ package sk.tuke.kpi.kp.gamestudio.pexeso.core;
 import java.util.*;
 
 public class Bot {
-    private final Deque<Tile> botsQueue = new ArrayDeque<>();
+    private final Deque<Tile> memory = new ArrayDeque<>();
     private int difficulty;
 
     public Bot() {
     }
 
+    private Tile tileIdInQueue(Tile targetTile){
+        for(Tile tile : memory){
+            if(tile.getPairId() == targetTile.getPairId()) return tile;
+        }
+        return null;
+    }
 
-    public void setDifficulty(int difficulty) {
-        this.difficulty = difficulty;}
+    private List<Tile> findMatchingPairInMemory(){
+        List<Tile> twoSameTiles = new ArrayList<>();
+        List<Tile> queueAsList = new ArrayList<>(memory);
 
-    public int getDifficulty() {
-        return difficulty;}
+        for (int i = 0; i < queueAsList.size(); i++) {
+            for (int j = i + 1; j < queueAsList.size(); j++) {
+                Tile tile1 = queueAsList.get(i);
+                Tile tile2 = queueAsList.get(j);
+                if (tile1.getPairId() == tile2.getPairId()) {
+                    twoSameTiles.add(tile1);
+                    twoSameTiles.add(tile2);
+                    return twoSameTiles;
+                }
+            }
+        }
+        return null;
+    }
 
-    public void addToQueue(Deque<Tile> deque, Tile tile, int maxSize) {
+    private void clearGuessedInQueue(){
+        memory.removeIf(tile -> tile.getState() == TileState.GUESSED);
+    }
+
+    public void addToQueue(Tile tile, int maxSize) {
         if(tile==null) {
             System.out.println("NULL TILE adding to botsQueue.");
             return;
         }
-        if(botsQueue.contains(tile)) return;
-        if (deque.size() >= maxSize) {
-            deque.pollLast();
+        if(memory.contains(tile)) return;
+        if (memory.size() >= maxSize) {
+            memory.pollLast();
         }
-        deque.addFirst(tile);
+        memory.addFirst(tile);
     }
 
     private Tile botsTileToFlip(Field field) {
@@ -43,7 +65,7 @@ public class Bot {
                 for (int j = 0; j < field.getColumnCount(); j++) {
                     randomTile--;
                     if (randomTile == 0) {
-                        if (field.getTile(i, j).getState() == TileState.NOTFLIPPED && !botsQueue.contains(field.getTile(i, j))) {
+                        if (field.getTile(i, j).getState() == TileState.NOTFLIPPED && !memory.contains(field.getTile(i, j))) {
                             flippedByBot = field.getTile(i, j);
                             isFlipped = true;
                             break;
@@ -56,39 +78,10 @@ public class Bot {
         return flippedByBot;
     }
 
-    private Tile tileIdInQueue(Tile targetTile){
-        for(Tile tile : botsQueue){
-            if(tile.getPairId() == targetTile.getPairId()) return tile;
-        }
-        return null;
-    }
-
-    private List<Tile> lookForSameInQueue(){
-        List<Tile> twoSameTiles = new ArrayList<>();
-        List<Tile> queueAsList = new ArrayList<>(botsQueue);
-
-        for (int i = 0; i < queueAsList.size(); i++) {
-            for (int j = i + 1; j < queueAsList.size(); j++) {
-                Tile tile1 = queueAsList.get(i);
-                Tile tile2 = queueAsList.get(j);
-                if (tile1.getPairId() == tile2.getPairId()) {
-                    twoSameTiles.add(tile1);
-                    twoSameTiles.add(tile2);
-                    return twoSameTiles;
-                }
-            }
-        }
-        return null;
-    }
-
-    private void clearGuessedInQueue(){
-        botsQueue.removeIf(tile -> tile.getState() == TileState.GUESSED);
-    }
-
     public void botsTilesToFlip(Field field){
         clearGuessedInQueue();
         Tile flippedByBot1, flippedByBot2;
-        List<Tile> twoSameInQueue = lookForSameInQueue();
+        List<Tile> twoSameInQueue = findMatchingPairInMemory();
         if(twoSameInQueue != null){
             flippedByBot1 = field.getTile(twoSameInQueue.getFirst().getRow(), twoSameInQueue.getFirst().getColumn());
             flippedByBot2 = field.getTile(twoSameInQueue.get(1).getRow(), twoSameInQueue.get(1).getColumn());
@@ -110,13 +103,26 @@ public class Bot {
     public int handleBotDifficulty(int difficulty){
         int botsDifficulty = difficulty;
         if(difficulty == 1) botsDifficulty = 2;
-        else if(difficulty == 2) botsDifficulty = 5;
-        else if(difficulty == 3) botsDifficulty = 7;
+        else if(difficulty == 2) botsDifficulty = 4;
+        else if(difficulty == 3) botsDifficulty = 6;
         else if(difficulty == 4) botsDifficulty = 100;
         return botsDifficulty;
     }
 
-    public Deque<Tile> getBotsQueue(){
-        return botsQueue;
+    public Deque<Tile> getMemory(){
+        return memory;
+    }
+
+    public void setDifficulty(int difficulty) {
+        this.difficulty = difficulty;}
+
+    public int getDifficulty() {
+        return difficulty;}
+
+    public void handleQueue(Field field, boolean guessed){
+        if(!guessed){
+            addToQueue(field.getFlippedTile(0), difficulty);
+            addToQueue(field.getFlippedTile(1), difficulty);
+        }
     }
 }

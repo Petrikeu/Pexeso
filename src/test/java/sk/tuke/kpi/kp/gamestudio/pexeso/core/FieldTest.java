@@ -88,10 +88,10 @@ public class FieldTest {
         field.handleScoreAndQueue(true, bot, 0);
         assertEquals(1, field.getPlayerScore());
         assertEquals(1, field.getBotScore());
-        assertTrue(bot.getBotsQueue().isEmpty());
+        assertTrue(bot.getMemory().isEmpty());
         field.addToFlippedTiles(new Tile(1, TileState.NOTFLIPPED, 1, 1), 0);
         field.addToFlippedTiles(new Tile(1, TileState.NOTFLIPPED, 1, 2), 1);
         field.handleScoreAndQueue(false, bot, 1);
-        assertFalse(bot.getBotsQueue().isEmpty());
+        assertFalse(bot.getMemory().isEmpty());
     }
 }
