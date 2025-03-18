@@ -16,28 +16,37 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ConsoleUI {
-    private final ScoreManager scoreManager = new ScoreManager();
     private final Scanner scanner = new Scanner(System.in);
+
     private static final String RESET = "\033[0m";
     private static final String BLUE = "\u001B[34m";
+
     private final ScoreService scoreService = new ScoreServiceJDBC();
     private final CommentService commentService = new CommentServiceJDBC();
     private final RatingService ratingService = new RatingServiceJDBC();
-
+    private final ScoreManager scoreManager = new ScoreManager();
+    private String name;
     public ConsoleUI(){
     }
 
     private void play(Field field){
         Bot bot = new Bot();
         boolean pvp = true;
+        clearConsole();
         if(getChoice(1) == 2){
             pvp = false;
-            bot.setDifficulty(bot.handleBotDifficulty(getChoice(2)));
+            clearConsole();
+            int difficulty = 2;
+            bot.setQueueSize(bot.handleBotDifficulty(getChoice(2)));
         } else bot = null;
         printField(field);
         printScores(pvp);
         boolean guessed;
         while (!field.isSolved()) {
+            if(!pvp && scoreManager.getScore(0) > (((field.getRowCount() * field.getColumnCount()))/2)/2) {
+                System.out.println("YOU CAN'T WIN ANYMORE.");
+                break;
+            }
             System.out.println("PLAYER 1: ");
             playerTurn(field);
             guessed = field.twoAreGuessed();
@@ -47,6 +56,7 @@ public class ConsoleUI {
             if(field.isSolved()) break;
             if(guessed) continue;
             do {
+                if(!pvp && scoreManager.getScore(0) > (((field.getRowCount() * field.getColumnCount()))/2)/2) break;
                 if(pvp) System.out.println("PLAYER 2: ");
                 if(pvp) playerTurn(field);
                 else botTurn(field, bot);
@@ -66,7 +76,7 @@ public class ConsoleUI {
         } else {
             if(scoreManager.getScore(1) > scoreManager.getScore(0)) {
                 System.out.println("Congratulations! You won!");
-                scoreService.addScore(new Score(System.getProperty("user.name"), "pexeso", scoreManager.getScore(1) * bot.getDifficulty(), new Date()));
+                scoreService.addScore(new Score(name, "pexeso", scoreManager.getScore(1) * bot.getDifficulty(), new Date()));
             }
             else if(scoreManager.getScore(1) < scoreManager.getScore(0)) System.out.println("You got outplayed by BOT. Your score doesn't count.");
             else System.out.println("It is a tie. Your score doesn't count.");
@@ -78,14 +88,14 @@ public class ConsoleUI {
 
     public void showGameMenu(){
         System.out.println("\nWelcome to the game Pexeso!\nType your name: ");
-        String name = scanner.nextLine();
+        name = scanner.nextLine();
         boolean isOn = true;
         while(isOn) {
             clearConsole();
             int input = getChoice(3);
             switch (input) {
                 case 1:
-                    Field field = new Field(2, 2);
+                    Field field = new Field(4, 4);
                     play(field);
                     continue;
                 case 2:
@@ -130,13 +140,14 @@ public class ConsoleUI {
         String input;
         Pattern pattern = Pattern.compile("^r$");
         if(divide == 1) {
-            System.out.println("Type '1' - Player vs player\nType '2' - Player vs bot:\n");
+            System.out.println("'1' - Player vs player\n'2' - Player vs bot\nType (1/2): ");
             pattern = Pattern.compile("^[1-2]$");
         }else if(divide == 2) {
-            System.out.println("Which difficulty do you want?\nType '1' for EASY\nType '2' for MEDIUM\nType '3' for HARD\nType '4' for IMPOSSIBLE:");
+            System.out.println("Which difficulty do you want?\nType '1' for EASY (bot remembers last 2 cards)\n"+
+                    "Type '2' for MEDIUM (bot remembers last 4 cards)\nType '3' for HARD (bot remembers last 6 cards)\nType '4' for IMPOSSIBLE (bot remembers everything)\nType (1-4) from options: ");
             pattern = Pattern.compile("^[1-4]$");
         }else if(divide == 3) {
-            System.out.println("MENU:\n'1' - play a NEW GAME\n'2' - write a COMMENT\n'3' - see all COMMENTS\n'4' - show LEADERBOARD\n'5' - give a RATING\n'6' - see average RATING\nType (1-6):");
+            System.out.println("MENU:\n'1' - play a NEW GAME\n'2' - write a COMMENT\n'3' - see all COMMENTS\n'4' - show LEADERBOARD\n'5' - give a RATING\n'6' - see average RATING\n'7' - LEAVE GAME\nType (1-7):");
             pattern = Pattern.compile("^[1-7]$");
         }else if(divide == 4) {
             System.out.println("Give this game a rating from 1 to 5 :):");
@@ -289,7 +300,7 @@ public class ConsoleUI {
     }
     private void printTopScore(){
         var service = scoreService.getTopScores("pexeso");
-        System.out.println("[your score] * [bot's difficulty (1-4)]\nTop 5 players (vs bot) :\n---------------------------------------------------------------");
+        System.out.println("\n\nscore = [your score] * [bot's difficulty (1-4)]\nTop 5 players (vs bot) :\n---------------------------------------------------------------");
         for (int i = 0; i < service.size(); i++) {
             var score = service.get(i);
             System.out.printf("%d. %s %d\n", i + 1, score.player(), score.value());

@@ -4,6 +4,7 @@ import java.util.*;
 
 public class Bot {
     private final Deque<Tile> memory = new ArrayDeque<>();
+    private int queueSize;
     private int difficulty;
 
     public Bot() {
@@ -38,18 +39,6 @@ public class Bot {
         memory.removeIf(tile -> tile.getState() == TileState.GUESSED);
     }
 
-    public void addToQueue(Tile tile, int maxSize) {
-        if(tile==null) {
-            System.out.println("NULL TILE adding to botsQueue.");
-            return;
-        }
-        if(memory.contains(tile)) return;
-        if (memory.size() >= maxSize) {
-            memory.pollLast();
-        }
-        memory.addFirst(tile);
-    }
-
     private Tile botsTileToFlip(Field field) {
         Random random = new Random();
         int notFlipped = field.notFlippedCount();
@@ -78,6 +67,18 @@ public class Bot {
         return flippedByBot;
     }
 
+    public void addToQueue(Tile tile, int maxSize) {
+        if(tile==null) {
+            System.out.println("NULL TILE adding to botsQueue.");
+            return;
+        }
+        if(memory.contains(tile)) return;
+        if (memory.size() >= maxSize) {
+            memory.pollLast();
+        }
+        memory.addFirst(tile);
+    }
+
     public void botsTilesToFlip(Field field){
         clearGuessedInQueue();
         Tile flippedByBot1, flippedByBot2;
@@ -88,7 +89,7 @@ public class Bot {
         }else{
             flippedByBot1 = botsTileToFlip(field);
             flippedByBot2 = flippedByBot1;
-            while(flippedByBot1==flippedByBot2) {
+            while(flippedByBot1 == flippedByBot2) {
                 if (tileIdInQueue(flippedByBot1) != null) {
                     flippedByBot2 = tileIdInQueue(flippedByBot1);
                 } else {
@@ -101,6 +102,7 @@ public class Bot {
     }
 
     public int handleBotDifficulty(int difficulty){
+        this.difficulty = difficulty;
         int botsDifficulty = difficulty;
         if(difficulty == 1) botsDifficulty = 2;
         else if(difficulty == 2) botsDifficulty = 4;
@@ -109,20 +111,23 @@ public class Bot {
         return botsDifficulty;
     }
 
+    public void handleQueue(Field field, boolean guessed){
+        if(!guessed){
+            addToQueue(field.getFlippedTile(0), queueSize);
+            addToQueue(field.getFlippedTile(1), queueSize);
+        }
+    }
+
     public Deque<Tile> getMemory(){
         return memory;
     }
 
-    public void setDifficulty(int difficulty) {
-        this.difficulty = difficulty;}
+    public void setQueueSize(int size) {
+        this.queueSize = size;}
 
-    public int getDifficulty() {
+    public int getQueueSize() {
+        return queueSize;}
+
+    public int getDifficulty(){
         return difficulty;}
-
-    public void handleQueue(Field field, boolean guessed){
-        if(!guessed){
-            addToQueue(field.getFlippedTile(0), difficulty);
-            addToQueue(field.getFlippedTile(1), difficulty);
-        }
-    }
 }
