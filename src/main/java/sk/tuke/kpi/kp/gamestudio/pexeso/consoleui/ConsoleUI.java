@@ -1,12 +1,13 @@
 package sk.tuke.kpi.kp.gamestudio.pexeso.consoleui;
 
+import sk.tuke.kpi.kp.gamestudio.entity.Comment;
+import sk.tuke.kpi.kp.gamestudio.entity.Rating;
 import sk.tuke.kpi.kp.gamestudio.entity.Score;
 import sk.tuke.kpi.kp.gamestudio.pexeso.core.Bot;
 import sk.tuke.kpi.kp.gamestudio.pexeso.core.Field;
 import sk.tuke.kpi.kp.gamestudio.pexeso.core.ScoreManager;
 import sk.tuke.kpi.kp.gamestudio.pexeso.core.TileState;
-import sk.tuke.kpi.kp.gamestudio.service.ScoreService;
-import sk.tuke.kpi.kp.gamestudio.service.ScoreServiceJDBC;
+import sk.tuke.kpi.kp.gamestudio.service.*;
 
 import java.util.Date;
 import java.util.Scanner;
@@ -20,61 +21,142 @@ public class ConsoleUI {
     private static final String RESET = "\033[0m";
     private static final String BLUE = "\u001B[34m";
     private final ScoreService scoreService = new ScoreServiceJDBC();
+    private final CommentService commentService = new CommentServiceJDBC();
+    private final RatingService ratingService = new RatingServiceJDBC();
 
     public ConsoleUI(){
     }
 
-    public void play(Field field){
-        if(getChoice(1) == 1){
-            Bot bot = new Bot();
+    private void play(Field field){
+        Bot bot = new Bot();
+        boolean pvp = true;
+        if(getChoice(1) == 2){
+            pvp = false;
             bot.setDifficulty(bot.handleBotDifficulty(getChoice(2)));
-            printTopScore("pexeso w/bot: " + bot.getDifficulty());
-            playWithBot(field, bot);
-        } else {
-            printField(field);
-            boolean guessed;
-            while (!field.isSolved()) {
-                System.out.println("PLAYER 1: ");
-                playerTurn(field);
+        } else bot = null;
+        printField(field);
+        printScores(pvp);
+        boolean guessed;
+        while (!field.isSolved()) {
+            System.out.println("PLAYER 1: ");
+            playerTurn(field);
+            guessed = field.twoAreGuessed();
+            if(guessed) scoreManager.incrementScore(1);
+            if(!pvp) bot.handleQueue(field, guessed);
+            printScores(pvp);
+            if(field.isSolved()) break;
+            if(guessed) continue;
+            do {
+                if(pvp) System.out.println("PLAYER 2: ");
+                if(pvp) playerTurn(field);
+                else botTurn(field, bot);
                 guessed = field.twoAreGuessed();
-                if(guessed) scoreManager.incrementScore(1);
-                printScore(scoreManager.getScore(1), scoreManager.getScore(2), true);
-                if(field.isSolved()) break;
-                if(guessed) continue;
-                do {
-                    System.out.println("PLAYER 2: ");
-                    playerTurn(field);
-                    guessed = field.twoAreGuessed();
-                    if(guessed) scoreManager.incrementScore(2);
-                    printScore(scoreManager.getScore(1), scoreManager.getScore(2), true);
-                    if(field.isSolved()) break;
-                }while(guessed);
-            }
-            if(scoreManager.getScore(1) == scoreManager.getScore(2)) System.out.println("It is a tie!");
+                if (guessed) {
+                    if(pvp) scoreManager.incrementScore(2);
+                    else scoreManager.incrementScore(0);
+                }
+                printScores(pvp);
+                if (field.isSolved()) break;
+            } while (guessed);
+        }
+        if(bot == null) {
+            if (scoreManager.getScore(1) == scoreManager.getScore(2)) System.out.println("It is a tie!");
             else if (scoreManager.getScore(1) > scoreManager.getScore(2)) System.out.println("Player 1 won!");
             else System.out.println("Player 2 won!");
+        } else {
+            if(scoreManager.getScore(1) > scoreManager.getScore(0)) {
+                System.out.println("Congratulations! You won!");
+                scoreService.addScore(new Score(System.getProperty("user.name"), "pexeso", scoreManager.getScore(1) * bot.getDifficulty(), new Date()));
+            }
+            else if(scoreManager.getScore(1) < scoreManager.getScore(0)) System.out.println("You got outplayed by BOT. Your score doesn't count.");
+            else System.out.println("It is a tie. Your score doesn't count.");
         }
         scoreManager.reset();
-        playAgain(field);
+        if(bot != null) printTopScore();
+        getChoice(6);
+    }
+
+    public void showGameMenu(){
+        System.out.println("\nWelcome to the game Pexeso!\nType your name: ");
+        String name = scanner.nextLine();
+        boolean isOn = true;
+        while(isOn) {
+            clearConsole();
+            int input = getChoice(3);
+            switch (input) {
+                case 1:
+                    Field field = new Field(2, 2);
+                    play(field);
+                    continue;
+                case 2:
+                    System.out.println("Write a comment here:");
+                    String comment = scanner.nextLine();
+                    commentService.addComment(new Comment(name, "pexeso", comment, new Date()));
+                    System.out.println("Your comment will be recorded :).");
+                    getChoice(6);
+                    continue;
+                case 3:
+                    var comments = commentService.getComments("pexeso");
+                    System.out.println("---------------------------------------------------------------");
+                    for (int i = 0; i < comments.size(); i++) {
+                        var comment1 = comments.get(i);
+                        System.out.println((i+1) + ". " + comment1.player() + "    date: " + comment1.commentedOn() + "\n" + comment1.comment() + "\n");
+                    }
+                    System.out.println("---------------------------------------------------------------");
+                    getChoice(6);
+                    continue;
+                case 4:
+                    printTopScore();
+                    getChoice(6);
+                    continue;
+                case 5:
+                    int rating = getChoice(4);
+                    ratingService.setRating(new Rating(name, "pexeso", rating, new Date()));
+                    System.out.println("Thanks for your feedback!");
+                    getChoice(6);
+                    continue;
+                case 6:
+                    System.out.println("The average Rating is " + ratingService.getAverageRating("pexeso") + ".");
+                    getChoice(6);
+                    continue;
+                case 7:
+                    isOn = false;
+            }
+        }
+        System.out.println("Thanks for playing! Have a nice day :)");
     }
 
     private int getChoice(int divide){
         String input;
-        Pattern pattern = Pattern.compile("^[yn]$");
-        if(divide == 1) System.out.println("Do you want to play against bot? (If not, then you will play PVP) y/n: ");
-        else if(divide == 2){
+        Pattern pattern = Pattern.compile("^r$");
+        if(divide == 1) {
+            System.out.println("Type '1' - Player vs player\nType '2' - Player vs bot:\n");
+            pattern = Pattern.compile("^[1-2]$");
+        }else if(divide == 2) {
             System.out.println("Which difficulty do you want?\nType '1' for EASY\nType '2' for MEDIUM\nType '3' for HARD\nType '4' for IMPOSSIBLE:");
             pattern = Pattern.compile("^[1-4]$");
-        }else if(divide == 3) System.out.println("Do you want to play again? y/n: ");
-
+        }else if(divide == 3) {
+            System.out.println("MENU:\n'1' - play a NEW GAME\n'2' - write a COMMENT\n'3' - see all COMMENTS\n'4' - show LEADERBOARD\n'5' - give a RATING\n'6' - see average RATING\nType (1-6):");
+            pattern = Pattern.compile("^[1-7]$");
+        }else if(divide == 4) {
+            System.out.println("Give this game a rating from 1 to 5 :):");
+            pattern = Pattern.compile("^[1-5]$");
+        }else if(divide == 6) {
+            System.out.println("Type 'r' - RETURN to MENU:\n");
+            pattern = Pattern.compile("^r$");
+        }
         do {
             input = scanner.nextLine().trim().toLowerCase();
             if(!pattern.matcher(input).matches()) System.out.println("Invalid input! TRY AGAIN.");
         }while(!pattern.matcher(input).matches());
-        if(divide == 1 || divide == 3) {
+        if(divide == 6) { //char v regex
             if(input.equals("y")) return 1;
             else return 0;
         }else return Integer.parseInt(input);
+    }
+
+    private void clearConsole(){
+        for(int i=0; i<30; i++){ System.out.println();}
     }
 
     private void handleGameInput(Field field, int position){
@@ -111,9 +193,11 @@ public class ConsoleUI {
         field.flipTile(inputRow, inputColumn);
     }
 
-    private void printScore(int pScore, int bScore, boolean pvp){
-        if(pvp) System.out.print("   1st Player SCORE: "+ pScore +"    2nd Player SCORE: "+bScore);
-        else System.out.print("      YOUR SCORE: "+ pScore +"    BOT'S SCORE: "+bScore);
+    private void printScores(boolean pvp){
+        System.out.println("Actual score:");
+        System.out.println("PLAYER 1:   " + scoreManager.getScore(ScoreManager.PLAYER1));
+        if(pvp) System.out.println("PLAYER 2:   " + scoreManager.getScore(ScoreManager.PLAYER2));
+        else System.out.println("BOT:        " + scoreManager.getScore(ScoreManager.BOT));
         System.out.println();
     }
 
@@ -167,52 +251,6 @@ public class ConsoleUI {
         System.out.println();
     }
 
-    private void playWithBot(Field field, Bot bot){
-        boolean guessed;
-        printField(field);
-        printScore(scoreManager.getScore(1), scoreManager.getScore(0), false);
-        while(!field.isSolved()) {
-            if(scoreManager.getScore(0) > (((field.getRowCount() * field.getColumnCount()))/2)/2) {
-                System.out.println("YOU CAN'T WIN ANYMORE.");
-                break;
-            }
-            playerTurn(field);
-            guessed = field.twoAreGuessed();
-            if(guessed) scoreManager.incrementScore(1);
-            bot.handleQueue(field, guessed);
-            printScore(scoreManager.getScore(1), scoreManager.getScore(0), false);
-            if(field.isSolved()) break;
-            if(guessed) continue; //player turn again
-
-            do {
-                if(scoreManager.getScore(0) > (((field.getRowCount() * field.getColumnCount()))/2)/2) break;
-                botTurn(field, bot);
-                guessed = field.twoAreGuessed();
-                if(guessed) scoreManager.incrementScore(0);
-                bot.handleQueue(field, guessed);
-                printScore(scoreManager.getScore(1), scoreManager.getScore(0), false);
-                if(field.isSolved()) break;
-                wait2Sec();
-            }while (guessed);
-        }
-        if(scoreManager.getScore(1) > scoreManager.getScore(0)) {
-            System.out.println("Congratulations! You won!");
-            scoreService.addScore(new Score(System.getProperty("user.name"), "pexeso w/bot: " + bot.getDifficulty(), scoreManager.getScore(1), new Date()));
-        }
-        else if(scoreManager.getScore(1) < scoreManager.getScore(0)) System.out.println("You got outplayed by BOT. Your score doesn't count.");
-        else System.out.println("It is a tie. Your score doesn't count.");
-    }
-
-    private void playAgain(Field field) {
-        int input = getChoice(3);
-        if(input == 0) {
-            System.out.println("See you later!");
-            return;
-        }
-        Field newField = new Field(field.getRowCount(), field.getColumnCount());
-        play(newField);
-    }
-
     private void botTurn(Field field, Bot bot){
         bot.botsTilesToFlip(field);
         System.out.println("BOT: Flipping - " + (field.getFlippedTile(0).getRow() + 1) + " " + (field.getFlippedTile(0).getColumn() + 1));
@@ -249,12 +287,11 @@ public class ConsoleUI {
             throw new RuntimeException(e);
         }
     }
-    private void printTopScore(String game){
-        var scores = scoreService.getTopScores(game);
-
-        System.out.println("---------------------------------------------------------------");
-        for (int i = 0; i < scores.size(); i++) {
-            var score = scores.get(i);
+    private void printTopScore(){
+        var service = scoreService.getTopScores("pexeso");
+        System.out.println("[your score] * [bot's difficulty (1-4)]\nTop 5 players (vs bot) :\n---------------------------------------------------------------");
+        for (int i = 0; i < service.size(); i++) {
+            var score = service.get(i);
             System.out.printf("%d. %s %d\n", i + 1, score.player(), score.value());
         }
         System.out.println("---------------------------------------------------------------");

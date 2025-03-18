@@ -78,20 +78,4 @@ public class FieldTest {
         assertEquals(TileState.GUESSED, field.getTile(1,1).getState());
         assertEquals( TileState.GUESSED, field.getTile(2,2).getState());
     }
-
-    @Test
-    public void handleScoreAndQueue() {
-        Bot bot = new Bot();
-        field.handleScoreAndQueue(true, bot, 1);
-        assertEquals(1, field.getPlayerScore());
-        assertEquals(0, field.getBotScore());
-        field.handleScoreAndQueue(true, bot, 0);
-        assertEquals(1, field.getPlayerScore());
-        assertEquals(1, field.getBotScore());
-        assertTrue(bot.getMemory().isEmpty());
-        field.addToFlippedTiles(new Tile(1, TileState.NOTFLIPPED, 1, 1), 0);
-        field.addToFlippedTiles(new Tile(1, TileState.NOTFLIPPED, 1, 2), 1);
-        field.handleScoreAndQueue(false, bot, 1);
-        assertFalse(bot.getMemory().isEmpty());
-    }
 }
