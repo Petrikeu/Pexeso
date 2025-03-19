@@ -3,10 +3,7 @@ package sk.tuke.kpi.kp.gamestudio.pexeso.consoleui;
 import sk.tuke.kpi.kp.gamestudio.entity.Comment;
 import sk.tuke.kpi.kp.gamestudio.entity.Rating;
 import sk.tuke.kpi.kp.gamestudio.entity.Score;
-import sk.tuke.kpi.kp.gamestudio.pexeso.core.Bot;
-import sk.tuke.kpi.kp.gamestudio.pexeso.core.Field;
-import sk.tuke.kpi.kp.gamestudio.pexeso.core.ScoreManager;
-import sk.tuke.kpi.kp.gamestudio.pexeso.core.TileState;
+import sk.tuke.kpi.kp.gamestudio.pexeso.core.*;
 import sk.tuke.kpi.kp.gamestudio.service.*;
 
 import java.util.Date;
@@ -36,15 +33,16 @@ public class ConsoleUI {
         if(getChoice(1) == 2){
             pvp = false;
             clearConsole();
-            int difficulty = 2;
             bot.setQueueSize(bot.handleBotDifficulty(getChoice(2)));
         } else bot = null;
         printField(field);
         printScores(pvp);
         boolean guessed;
         while (!field.isSolved()) {
-            if(!pvp && scoreManager.getScore(0) > (((field.getRowCount() * field.getColumnCount()))/2)/2) {
-                System.out.println("YOU CAN'T WIN ANYMORE.");
+            int halfField = (field.getColumnCount() * field.getRowCount()) / 2;
+            if((!pvp && ((scoreManager.getScore(0) > (halfField)/2) || (scoreManager.getScore(1) > (halfField)/2))) ||
+                    (pvp && ((scoreManager.getScore(1) > (halfField)/2) || (scoreManager.getScore(2) > (halfField)/2)))) {
+                System.out.println("CAN'T WIN ANYMORE.");
                 break;
             }
             System.out.println("PLAYER 1: ");
@@ -56,7 +54,8 @@ public class ConsoleUI {
             if(field.isSolved()) break;
             if(guessed) continue;
             do {
-                if(!pvp && scoreManager.getScore(0) > (((field.getRowCount() * field.getColumnCount()))/2)/2) break;
+                if(!pvp && ((scoreManager.getScore(0) > (halfField)/2) || (scoreManager.getScore(1) > (halfField)/2))) break;
+                if(pvp && ((scoreManager.getScore(1) > (halfField)/2) || (scoreManager.getScore(2) > (halfField)/2))) break;
                 if(pvp) System.out.println("PLAYER 2: ");
                 if(pvp) playerTurn(field);
                 else botTurn(field, bot);
@@ -65,6 +64,7 @@ public class ConsoleUI {
                     if(pvp) scoreManager.incrementScore(2);
                     else scoreManager.incrementScore(0);
                 }
+                if(!pvp) bot.handleQueue(field, guessed);
                 printScores(pvp);
                 if (field.isSolved()) break;
             } while (guessed);
