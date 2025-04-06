@@ -17,7 +17,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ConsoleUI {
-    private Field field;
     private final Scanner scanner = new Scanner(System.in);
 
     private static final String RESET = "\033[0m";
@@ -25,17 +24,17 @@ public class ConsoleUI {
 
     @Autowired
     private ScoreService scoreService;
+    @Autowired
+    private CommentService commentService;
+    @Autowired
+    private RatingService ratingService;
 
-    private final CommentService commentService = new CommentServiceJDBC();
-    private final RatingService ratingService = new RatingServiceJDBC();
     private final ScoreManager scoreManager = new ScoreManager();
     private String name;
 
-    public ConsoleUI(Field field){
-        this.field = field;
-    }
+    public ConsoleUI(){}
 
-    private void play(){
+    private void play(Field field){
         printTopScore();
         Bot bot = new Bot();
         boolean pvp = true;
@@ -53,6 +52,7 @@ public class ConsoleUI {
             if((!pvp && ((scoreManager.getScore(0) > (halfField)/2))) ||
                     (pvp && ((scoreManager.getScore(1) > (halfField)/2) || (scoreManager.getScore(2) > (halfField)/2)))) {
                 System.out.println("CAN'T WIN ANYMORE.");
+                wait2Sec();
                 break;
             }
             System.out.println("PLAYER 1: ");
@@ -105,8 +105,8 @@ public class ConsoleUI {
             int input = getChoice(3);
             switch (input) {
                 case 1:
-                    field = new Field(2, 4);
-                    play();
+                    Field field = new Field(4, 4);
+                    play(field);
                     continue;
                 case 2:
                     System.out.println("Write a comment here:");

@@ -1,23 +1,18 @@
 package sk.tuke.gamestudio.entity;
 
-/*import javax.persistence.Entity;
+import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
-import javax.persistence.NamedQuery;*/
+
 import java.io.Serializable;
 import java.util.Date;
 import java.util.Objects;
 
-/*Entity
-@NamedQuery( name = "Score.getTopScores",
-        query = "SELECT s FROM Score s WHERE s.game=:game ORDER BY s.value DESC")
-@NamedQuery( name = "Score.resetScores",
-        query = "DELETE FROM Score")*/
-
-public final class Score implements Serializable {
-   /* @Id
-    @GeneratedValue
-    private int ident;*/
+@Entity //toto je entitna trieda, ta sa bude zobrazovat na databazu
+public class Score implements Serializable {
+    @Id //JPA musi vediet, ze tento objekt v pamati, je tento objekt v databaze, primarny kluc
+    @GeneratedValue //aby bol primarny kluc jedinecny
+    private int ident;
 
     private String player;
     private String game;
@@ -33,8 +28,9 @@ public final class Score implements Serializable {
 
     public Score(){}
 
-    //public int getIdent() { return ident; }
-    //public void setIdent(int ident) { this.ident = ident; }
+    public int getIdent() { return ident; }
+
+    public void setIdent(int ident) { this.ident = ident; }
 
     public String player() {
         return player;}

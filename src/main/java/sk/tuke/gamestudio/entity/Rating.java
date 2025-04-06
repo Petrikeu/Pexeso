@@ -1,6 +1,76 @@
 package sk.tuke.gamestudio.entity;
 
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import java.io.Serializable;
 import java.util.Date;
+import java.util.Objects;
 
-public record Rating(String player, String game, int rating, Date ratedOn) {
+@Entity
+public class Rating implements Serializable {
+    @Id
+    private String player;
+    @Id
+    private String game;
+    private int rating;
+    private Date ratedOn;
+
+    public Rating(String player, String game, int rating, Date ratedOn) {
+        this.player = player;
+        this.game = game;
+        this.rating = rating;
+        this.ratedOn = ratedOn;
+    }
+
+    public Rating(){}
+
+    public String player() {
+        return player;
+    }
+
+    public String game() {
+        return game;
+    }
+
+    public int rating() {
+        return rating;
+    }
+
+    public Date ratedOn() {
+        return ratedOn;
+    }
+
+    public void setRating(int rating){
+        this.rating = rating;
+    }
+
+    public void setRatedOn(Date ratedOn){
+        this.ratedOn = ratedOn;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj == null || obj.getClass() != this.getClass()) return false;
+        var that = (Rating) obj;
+        return Objects.equals(this.player, that.player) &&
+                Objects.equals(this.game, that.game) &&
+                this.rating == that.rating &&
+                Objects.equals(this.ratedOn, that.ratedOn);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(player, game, rating, ratedOn);
+    }
+
+    @Override
+    public String toString() {
+        return "Rating[" +
+                "player=" + player + ", " +
+                "game=" + game + ", " +
+                "rating=" + rating + ", " +
+                "ratedOn=" + ratedOn + ']';
+    }
+
 }
