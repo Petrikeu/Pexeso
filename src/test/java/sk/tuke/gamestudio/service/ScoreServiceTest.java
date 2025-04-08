@@ -2,6 +2,7 @@ package sk.tuke.gamestudio.service;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import sk.tuke.gamestudio.entity.Score;
 
 import java.util.Date;
@@ -23,10 +24,10 @@ public class ScoreServiceTest {
         scoreService.addScore(new Score("Jano", "Pexeso", 150, new Date()));
         var scores = scoreService.getTopScores("Pexeso");
         assertEquals(1, scores.size());
-        var score = scores.getFirst();
-        assertEquals("Jano", score.player());
-        assertEquals("Pexeso", score.game());
-        assertEquals(150, score.value());
+        var score = scores.get(0);
+        assertEquals("Jano", score.getPlayer());
+        assertEquals("Pexeso", score.getGame());
+        assertEquals(150, score.getValue());
     }
     @Test
     public void getTopScores() {
@@ -41,24 +42,24 @@ public class ScoreServiceTest {
         assertEquals(4, scores.size());
 
         var score = scores.get(3);
-        assertEquals("Jaro", score.player());
-        assertEquals("pexeso", score.game());
-        assertEquals(20, score.value());
+        assertEquals("Jaro", score.getPlayer());
+        assertEquals("pexeso", score.getGame());
+        assertEquals(20, score.getValue());
 
         score = scores.get(2);
-        assertEquals("Jozo", score.player());
-        assertEquals("pexeso", score.game());
-        assertEquals(21, score.value());
+        assertEquals("Jozo", score.getPlayer());
+        assertEquals("pexeso", score.getGame());
+        assertEquals(21, score.getValue());
 
         score = scores.get(1);
-        assertEquals("Fero", score.player());
-        assertEquals("pexeso", score.game());
-        assertEquals(22, score.value());
+        assertEquals("Fero", score.getPlayer());
+        assertEquals("pexeso", score.getGame());
+        assertEquals(22, score.getValue());
 
-        score = scores.getFirst();
-        assertEquals("Jano", score.player());
-        assertEquals("pexeso", score.game());
-        assertEquals(24, score.value());
+        score = scores.get(0);
+        assertEquals("Jano", score.getPlayer());
+        assertEquals("pexeso", score.getGame());
+        assertEquals(24, score.getValue());
         reset();
     }
     @Test

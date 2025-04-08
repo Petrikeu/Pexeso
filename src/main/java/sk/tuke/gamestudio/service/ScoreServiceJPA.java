@@ -6,11 +6,11 @@ import javax.persistence.PersistenceContext;
 import javax.transaction.Transactional;
 import java.util.List;
 
-@Transactional //tranzakcia je mnozina prikazov pre databazu, ked zbehne bez erroru, nahodi to tam, ak nie, tak vrati spät
+@Transactional
 public class ScoreServiceJPA implements ScoreService {
 
-    @PersistenceContext //toto je objekt ktory ja nemam, ale ty ano, tak ho vytvor
-    private EntityManager entityManager; //poskytuje update, select, add, delete..
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Override
     public void addScore(Score score) throws ScoreException {

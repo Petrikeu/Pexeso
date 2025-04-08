@@ -2,6 +2,7 @@ package sk.tuke.gamestudio.service;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import sk.tuke.gamestudio.entity.Comment;
 
 import java.util.Date;
@@ -23,8 +24,8 @@ public class CommentServiceJDBCTest {
         commentService.addComment(new Comment("Patricia", "pexeso", "hi", new Date()));
         var comments = commentService.getComments("pexeso");
         assertEquals(1, comments.size());
-        var comment = comments.getFirst();
-        assertEquals("Patricia", comment.player());
+        var comment = comments.get(0);
+        assertEquals("Patricia", comment.getPlayer());
         reset();
     }
 
@@ -41,10 +42,10 @@ public class CommentServiceJDBCTest {
         var comments = commentService.getComments("pexeso");
         assertEquals(6, comments.size());
 
-        var comment = comments.getFirst();
-        assertEquals("Patricia", comment.player());
-        assertEquals("pexeso", comment.game());
-        assertEquals("hi", comment.comment());
+        var comment = comments.get(0);
+        assertEquals("Patricia", comment.getPlayer());
+        assertEquals("pexeso", comment.getGame());
+        assertEquals("hi", comment.getComment());
         reset();
     }
 

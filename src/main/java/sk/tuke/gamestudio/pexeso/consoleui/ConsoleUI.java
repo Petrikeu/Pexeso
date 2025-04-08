@@ -120,7 +120,7 @@ public class ConsoleUI {
                     System.out.println("---------------------------------------------------------------");
                     for (int i = 0; i < comments.size(); i++) {
                         var comment1 = comments.get(i);
-                        System.out.println((i+1) + ". " + comment1.player() + "    date: " + comment1.commentedOn() + "\n" + comment1.comment() + "\n");
+                        System.out.println((i+1) + ". " + comment1.getPlayer() + "    date: " + comment1.getCommentedOn() + "\n" + comment1.getComment() + "\n");
                     }
                     System.out.println("---------------------------------------------------------------");
                     getChoice(6);
@@ -313,7 +313,7 @@ public class ConsoleUI {
         System.out.println("\n\nscore = [your score] * [bot's difficulty (1-4)]\nTop 5 players (vs bot) :\n---------------------------------------------------------------");
         for (int i = 0; i < service.size(); i++) {
             var score = service.get(i);
-            System.out.printf("%d. %s %d\n", i + 1, score.player(), score.value());
+            System.out.printf("%d. %s %d\n", i + 1, score.getPlayer(), score.getValue());
         }
         System.out.println("---------------------------------------------------------------");
     }

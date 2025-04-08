@@ -31,16 +31,16 @@ public class Comment implements Serializable {
 
     public void setIdent(int ident) { this.ident = ident; }
 
-    public String player() {
+    public String getPlayer() {
         return player;}
 
-    public String game() {
+    public String getGame() {
         return game;}
 
-    public String comment() {
+    public String getComment() {
         return comment;}
 
-    public Date commentedOn() {
+    public Date getCommentedOn() {
         return commentedOn;}
 
     @Override

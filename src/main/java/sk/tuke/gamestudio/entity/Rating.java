@@ -24,19 +24,19 @@ public class Rating implements Serializable {
 
     public Rating(){}
 
-    public String player() {
+    public String getPlayer() {
         return player;
     }
 
-    public String game() {
+    public String getGame() {
         return game;
     }
 
-    public int rating() {
+    public int getRating() {
         return rating;
     }
 
-    public Date ratedOn() {
+    public Date getRatedOn() {
         return ratedOn;
     }
 

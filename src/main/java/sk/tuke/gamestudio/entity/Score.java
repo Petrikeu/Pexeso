@@ -8,22 +8,22 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.Objects;
 
-@Entity //toto je entitna trieda, ta sa bude zobrazovat na databazu
+@Entity
 public class Score implements Serializable {
-    @Id //JPA musi vediet, ze tento objekt v pamati, je tento objekt v databaze, primarny kluc
-    @GeneratedValue //aby bol primarny kluc jedinecny
+    @Id
+    @GeneratedValue
     private int ident;
 
     private String player;
     private String game;
     private int value;
-    private Date playedOn;
+    private Date played_on;
 
     public Score(String player, String game, int value, Date playedOn) {
         this.player = player;
         this.game = game;
         this.value = value;
-        this.playedOn = playedOn;
+        this.played_on = playedOn;
     }
 
     public Score(){}
@@ -32,17 +32,17 @@ public class Score implements Serializable {
 
     public void setIdent(int ident) { this.ident = ident; }
 
-    public String player() {
+    public String getPlayer() {
         return player;}
 
-    public String game() {
+    public String getGame() {
         return game;}
 
-    public int value() {
+    public int getValue() {
         return value;}
 
-    public Date playedOn() {
-        return playedOn;}
+    public Date getPlayed_on() {
+        return played_on;}
 
 
     @Override
@@ -53,12 +53,12 @@ public class Score implements Serializable {
         return Objects.equals(this.player, that.player) &&
                 Objects.equals(this.game, that.game) &&
                 this.value == that.value &&
-                Objects.equals(this.playedOn, that.playedOn);
+                Objects.equals(this.played_on, that.played_on);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(player, game, value, playedOn);
+        return Objects.hash(player, game, value, played_on);
     }
 
     @Override
@@ -67,7 +67,7 @@ public class Score implements Serializable {
                 "player=" + player + ", " +
                 "game=" + game + ", " +
                 "value=" + value + ", " +
-                "playedOn=" + playedOn + ']';
+                "playedOn=" + played_on + ']';
     }
 
 }

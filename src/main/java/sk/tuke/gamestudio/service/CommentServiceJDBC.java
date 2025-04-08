@@ -23,10 +23,10 @@ public class CommentServiceJDBC implements CommentService {
         try(var connection = DriverManager.getConnection(URL, LOGIN, PASSWORD);
             var statement = connection.prepareStatement(INSERT)
         ){
-            statement.setString(1, comment.player());
-            statement.setString(2, comment.game());
-            statement.setString(3, comment.comment());
-            statement.setTimestamp(4, new Timestamp(comment.commentedOn().getTime()));
+            statement.setString(1, comment.getPlayer());
+            statement.setString(2, comment.getGame());
+            statement.setString(3, comment.getComment());
+            statement.setTimestamp(4, new Timestamp(comment.getCommentedOn().getTime()));
             statement.executeUpdate();
         }catch (SQLException e){
             throw new CommentException("Error with adding comment", e);

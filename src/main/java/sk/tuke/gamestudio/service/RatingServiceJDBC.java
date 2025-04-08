@@ -19,16 +19,16 @@ public class RatingServiceJDBC implements RatingService {
 
     @Override
     public void setRating(Rating rating) throws RatingException {
-        if (rating.rating() < 1 || rating.rating() > 5) {
+        if (rating.getRating() < 1 || rating.getRating() > 5) {
             throw new IllegalArgumentException("Rating must be between 1 and 5.");
         }
         try(var connection = DriverManager.getConnection(URL, LOGIN, PASSWORD);
             var statement = connection.prepareStatement(INSERT)
         ){
-            statement.setString(1, rating.player());
-            statement.setString(2, rating.game());
-            statement.setInt(3, rating.rating());
-            statement.setTimestamp(4, new Timestamp(rating.ratedOn().getTime()));
+            statement.setString(1, rating.getPlayer());
+            statement.setString(2, rating.getGame());
+            statement.setInt(3, rating.getRating());
+            statement.setTimestamp(4, new Timestamp(rating.getRatedOn().getTime()));
             statement.executeUpdate();
         }catch (SQLException e){
             throw new RatingException("Error with setRating", e);
