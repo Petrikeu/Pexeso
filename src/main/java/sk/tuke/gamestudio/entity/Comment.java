@@ -67,5 +67,4 @@ public class Comment implements Serializable {
                 "comment=" + comment + ", " +
                 "commentedOn=" + commentedOn + ']';
     }
-
 }
