@@ -22,11 +22,11 @@ public class ConsoleUI {
     private static final String RESET = "\033[0m";
     private static final String BLUE = "\u001B[34m";
 
-    @Autowired
+    //@Autowired
     private ScoreService scoreService;
-    @Autowired
+    //@Autowired
     private CommentService commentService;
-    @Autowired
+    //@Autowired
     private RatingService ratingService;
 
     private final ScoreManager scoreManager = new ScoreManager();

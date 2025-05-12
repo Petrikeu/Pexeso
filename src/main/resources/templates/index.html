@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8">
+  <title>Gamestudio</title>
+  <link rel="stylesheet" href="/css/stylesheet.css">
+</head>
+<body>
+
+<div>
+  <!-- Ak je používateľ prihlásený, zobrazí sa meno a odkaz na logout -->
+  <p th:if="${loggedUser != null}">
+    Logged in as: <span th:text="${loggedUser.player}"></span>
+    | <a th:href="@{/logout}">Log out</a>
+  </p>
+
+  <!-- Ak nie je prihlásený, zobrazia sa odkazy na login a registráciu -->
+  <div th:if="${loggedUser == null}">
+    <a th:href="@{/login}">Login</a> |
+    <a th:href="@{/register}">Register</a>
+  </div>
+</div>
+
+<div>
+  <p><a th:href="@{/pexeso}">Play Pexeso</a></p>
+</div>
+
+</body>
+</html>

@@ -2,14 +2,65 @@
 <html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="UTF-8">
-  <title>Gamestudio</title>
-  <link rel="stylesheet" href="/css/stylesheet.css">
+  <title>Pexeso</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 
 <h1>Pexeso</h1>
 
-<span th:utext="${@pexesoController.getHtmlField()}"></span> <!--pre server to znamena, ze vyhodnot to co je v uvodzovkach a vloz to do spanu-->
+<div class="new-game-options">
+  <p><a href="/pexeso/new/chooseDiff"><button type="button">New Game</button></a>
+  </p>
+</div>
+
+<span th:if="${@userController.logged}">
+  Logged as: <span th:text="${@userController.loggedUser.player}"></span><br/>
+</span>
+
+<p><span th:text="${gameMode}"></span></p>
+<p>Bots difficulty: <span th:text="${botDiff}"></span></p>
+<p>Your score: <span th:text="${currentScore}"></span></p>
+<p>Bots score: <span th:text="${currentScoreBot}"></span></p>
+
+<!-- Tu sa vykresľuje herná doska -->
+<span th:utext="${@pexesoController.getHtmlField()}"></span>
+
+<span th:if="${gameOverMessage}">
+    <h2 th:text="${gameOverMessage}"></h2>
+</span>
+
+<p>Give us a Rating!</p>
+
+<h2>Comments</h2>
+
+<form th:action="@{/pexeso/comments}" th:object="${newComment}" method="post">
+  <div>
+    <label for="comment">Comment:</label>
+    <textarea id="comment" th:field="*{comment}" required></textarea>
+  </div>
+  <button type="submit">Submit</button>
+</form>
+
+<ol>
+  <li th:each="comment : ${comments}">
+    <span th:text="${comment.player}"></span>
+    <span th:text="${comment.comment}"></span>
+  </li>
+</ol>
+
+<h2>Scores</h2>
+<ol>
+  <li th:each="score : ${scores}">
+    <span th:text="${score.player}"></span>
+    <span th:text="${score.value}"></span>
+  </li>
+</ol>
+
+<div>
+  <p><a th:href="@{/logout}">Logout</a></p>
+  <p><a th:href="@{/}">Back to the main page</a></p>
+</div>
 
 </body>
 </html>

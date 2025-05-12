@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Registrácia</title>
+  <link rel="stylesheet" href="/css/stylesheet.css">
+</head>
+<body>
+<h1>Registrácia</h1>
+
+<form th:action="@{/register}" method="post">
+  <div>
+    <label for="player">Name:</label>
+    <input type="text" id="player" name="player" required />
+  </div>
+  <div>
+    <label for="password">Heslo:</label>
+    <input type="password" id="password" name="password" required />
+  </div>
+  <div>
+    <button type="submit">Registrovať sa</button>
+  </div>
+</form>
+
+<p>
+  Už účet máš? <a th:href="@{/login}">Prihlásiť sa</a>
+</p>
+
+<p>
+  <a th:href="@{/}">Späť na hlavnú stránku</a>
+</p>
+</body>
+</html>

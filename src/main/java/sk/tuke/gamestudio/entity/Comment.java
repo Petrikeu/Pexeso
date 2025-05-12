@@ -43,6 +43,14 @@ public class Comment implements Serializable {
     public Date getCommentedOn() {
         return commentedOn;}
 
+    public void setPlayer(String player) { this.player = player;}
+    public void setGame(String game){this.game = game;}
+    public void setComment(String comment){this.comment = comment;}
+
+    public void setCommentedOn(Date commentedOn) {
+        this.commentedOn = commentedOn;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (obj == this) return true;
