@@ -48,6 +48,10 @@ public class Rating implements Serializable {
         this.ratedOn = ratedOn;
     }
 
+    public void setPlayer(String player) {this.player = player;}
+
+    public void setGame(String game) {this.game = game;}
+
     @Override
     public boolean equals(Object obj) {
         if (obj == this) return true;

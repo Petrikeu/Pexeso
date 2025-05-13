@@ -50,6 +50,12 @@ public class UserController {
 
     @PostMapping("/register")
     public String register(@RequestParam String player, @RequestParam String password){
+        if(userService.login(player, password)){
+            User newUserFromDB = userService.getUser(player, password);
+            if(newUserFromDB != null){
+                return "redirect:/register";
+            }
+        }
         User newUser = new User(player, password, "pexeso");
         userService.setUser(newUser);
         loggedUser = newUser;
@@ -66,24 +72,6 @@ public class UserController {
     public User getLoggedUser(){
         return loggedUser;
     }
-    /*@RequestMapping("/login")
-    public String login(String login, String password){
-        if("heslo".equals(password))
-            loggedUser = new User(login, password, "pexeso");
-
-        return "redirect:/pexeso";
-    }
-
-    @RequestMapping("/logout")
-    public String logout(){
-        loggedUser = null;
-
-        return "redirect:/";
-    }
-
-    public User getLoggedUser(){
-        return loggedUser;
-    }*/
 
     public boolean isLogged(){
         return loggedUser != null;

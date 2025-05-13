@@ -3,63 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <title>Pexeso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 
-<h1>Pexeso</h1>
+<header class="game-header">
+  <h1 class="game-title">Pexeso</h1>
+</header>
 
-<div class="new-game-options">
-  <p><a href="/pexeso/new/chooseDiff"><button type="button">New Game</button></a>
-  </p>
+<div class="current-score">
+  <div class="playerScore">
+    <p>Your score: <span th:text="${currentScore}"></span></p>
+  </div>
+  <div class="botScore">
+    <p>Bots score: <span th:text="${currentScoreBot}"></span></p>
+  </div>
 </div>
 
-<span th:if="${@userController.logged}">
-  Logged as: <span th:text="${@userController.loggedUser.player}"></span><br/>
-</span>
+<div class="result-message" th:if="${resultMessage}" th:text="${resultMessage}"></div>
 
-<p><span th:text="${gameMode}"></span></p>
-<p>Bots difficulty: <span th:text="${botDiff}"></span></p>
-<p>Your score: <span th:text="${currentScore}"></span></p>
-<p>Bots score: <span th:text="${currentScoreBot}"></span></p>
+<div class="field">
+  <span th:utext="${@pexesoController.getHtmlField()}"></span>
+</div>
 
-<!-- Tu sa vykresľuje herná doska -->
-<span th:utext="${@pexesoController.getHtmlField()}"></span>
-
-<span th:if="${gameOverMessage}">
-    <h2 th:text="${gameOverMessage}"></h2>
-</span>
-
-<p>Give us a Rating!</p>
-
-<h2>Comments</h2>
-
-<form th:action="@{/pexeso/comments}" th:object="${newComment}" method="post">
-  <div>
-    <label for="comment">Comment:</label>
-    <textarea id="comment" th:field="*{comment}" required></textarea>
+<div class="sidebar">
+  <div class="new-game-options">
+    <p><a href="/pexeso/new/chooseDiff"><button type="button">New Game</button></a></p>
   </div>
-  <button type="submit">Submit</button>
-</form>
 
-<ol>
-  <li th:each="comment : ${comments}">
-    <span th:text="${comment.player}"></span>
-    <span th:text="${comment.comment}"></span>
-  </li>
-</ol>
+  <span th:if="${@userController.logged}">
+      Logged as: <span th:text="${@userController.loggedUser.player}"></span><br/>
+  </span>
 
-<h2>Scores</h2>
-<ol>
-  <li th:each="score : ${scores}">
-    <span th:text="${score.player}"></span>
-    <span th:text="${score.value}"></span>
-  </li>
-</ol>
+  <p>Difficulty: <span th:text="${botDiff}"></span></p>
 
-<div>
-  <p><a th:href="@{/logout}">Logout</a></p>
-  <p><a th:href="@{/}">Back to the main page</a></p>
+  <div>
+    <p><a th:href="@{/logout}">Logout</a></p>
+  </div>
+</div>
+<div class="service-components">
+  <div class="score">
+    <h2>Scores</h2>
+    <ol>
+      <li th:each="score : ${scores}">
+        <span th:text="${score.player}"></span>:
+        <span th:text="${score.value}"></span>
+      </li>
+    </ol>
+  </div>
+
+  <div class="comment">
+    <h2>Comments</h2>
+    <form th:action="@{/pexeso/comments}" th:object="${newComment}" method="post">
+      <div>
+        <label for="comment">Comment:</label>
+        <textarea id="comment" th:field="*{comment}" required></textarea>
+      </div>
+      <button type="submit">Submit</button>
+    </form>
+    <ol>
+      <li th:each="comment : ${comments}">
+        <span th:text="${comment.player}"></span>:
+        <span th:text="${comment.comment}"></span>
+      </li>
+    </ol>
+  </div>
+
+  <div class="rating">
+    <h2>Give us a Rating!</h2>
+    <div class="rating-options">
+        <span th:each="i : ${#numbers.sequence(1,5)}">
+          <form th:action="@{/pexeso/rating}" method="post" style="display:inline;">
+            <input type="hidden" name="rating" th:value="${i}" />
+            <button type="submit" th:text="${i}"></button>
+          </form>
+        </span>
+    </div>
+    <p>Your rating: <span th:text="${userRating}"></span></p>
+    <p>Average rating: <span th:text="${avgRating}"></span></p>
+  </div>
 </div>
 
 </body>

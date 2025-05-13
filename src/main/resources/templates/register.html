@@ -2,32 +2,38 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>Registrácia</title>
-  <link rel="stylesheet" href="/css/stylesheet.css">
+  <title>Registration</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<h1>Registrácia</h1>
+<header class="registration-header">
+  <h1 class="game-title">Registration</h1>
+</header>
 
-<form th:action="@{/register}" method="post">
-  <div>
+<div class="registration-table">
+  <form th:action="@{/register}" method="post">
     <label for="player">Name:</label>
-    <input type="text" id="player" name="player" required />
-  </div>
-  <div>
-    <label for="password">Heslo:</label>
-    <input type="password" id="password" name="password" required />
-  </div>
-  <div>
-    <button type="submit">Registrovať sa</button>
-  </div>
-</form>
+    <div class="registration-name">
+      <input type="text" id="player" name="player" required />
+    </div>
+    <label for="password">Password:</label>
+    <div class="registration-password">
+      <input type="password" id="password" name="password" required />
+    </div>
+    <div>
+      <button type="submit">Register</button>
+    </div>
+  </form>
+</div>
 
-<p>
-  Už účet máš? <a th:href="@{/login}">Prihlásiť sa</a>
-</p>
+<div class="registration-else">
+  <p>
+    Already have an account? <a th:href="@{/login}">Login</a>
+  </p>
 
-<p>
-  <a th:href="@{/}">Späť na hlavnú stránku</a>
-</p>
+  <p>
+    <a th:href="@{/}">Back to the main page</a>
+  </p>
+</div>
 </body>
 </html>
