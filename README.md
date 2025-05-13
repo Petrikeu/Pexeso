@@ -4,3 +4,5 @@ Pexeso gameplay in console
 
 
 https://youtu.be/k-DOCf9tkd0
+
+https://youtu.be/GaB0Y-cI5xQ
